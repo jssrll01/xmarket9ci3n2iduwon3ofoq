@@ -469,7 +469,7 @@ export default function Home() {
             </Link>
             <Link to="/cart" className="icon-btn">
               <ShoppingCart size={20} />
-              {cartCount > 0 && <span className="cart-count">{cartCount}</span>}
+              {cartCount > 0 && <span key={cartCount} className="cart-count mo4-bump">{cartCount}</span>}
             </Link>
             <UserMenu />
             <button className="icon-btn" onClick={() => setDrawerOpen(true)}>

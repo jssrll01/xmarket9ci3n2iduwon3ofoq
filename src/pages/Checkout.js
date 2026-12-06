@@ -236,7 +236,9 @@ export default function Checkout() {
       const rows = (Array.isArray(data) ? data : []).sort((a, b) => new Date(b.bought_at) - new Date(a.bought_at)).slice(0, n);
       const out = [];
       for (const r of rows) {
-        const { data: sg } = await supabase.storage.from('digital-files').createSignedUrl(r.path, 600, { download: r.name || true });
+        const g = await supabase.rpc('digital_get_download', { p_item: r.item_id });
+        if (g.error || !g.data || !g.data.ok) continue;
+        const { data: sg } = await supabase.storage.from('digital-files').createSignedUrl(g.data.path, 600, { download: g.data.name || true });
         if (sg && sg.signedUrl) out.push({ id: r.item_id, title: r.title, url: sg.signedUrl, name: r.name || '' });
       }
       return out;

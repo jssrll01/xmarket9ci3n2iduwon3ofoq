@@ -67,8 +67,8 @@ export default function ShareSheet({ type, id, onClose, onExternal }) {
 
   const row = { display: 'block', width: '100%', textAlign: 'left', padding: '12px 4px', borderBottom: '1px solid #E2E8F0', fontSize: 14, fontWeight: 700, color: '#0F172A' };
   return (
-    <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 4000, background: 'rgba(15,23,42,.5)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 560, maxHeight: '80vh', overflowY: 'auto', background: '#fff', color: '#0F172A', borderRadius: '24px 24px 0 0', padding: '20px 18px calc(18px + env(safe-area-inset-bottom, 0px))' }}>
+    <div className="mo-ov" onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 4000, background: 'rgba(15,23,42,.5)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
+      <div className="mo-sheet" onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 560, maxHeight: '80vh', overflowY: 'auto', background: '#fff', color: '#0F172A', borderRadius: '24px 24px 0 0', padding: '20px 18px calc(18px + env(safe-area-inset-bottom, 0px))' }}>
         <div style={{ fontSize: 18, fontWeight: 900, marginBottom: 8 }}>Share {type === 'poll' ? 'poll' : type === 'video' ? 'video' : 'post'}</div>
         <button type="button" disabled={busy} onClick={toGlobal} style={row}>🌐 Global Chat</button>
         {inbox.map((r) => <button key={r.thread_id} type="button" disabled={busy} onClick={() => toThread(r.thread_id)} style={row}>💬 @{r.name}</button>)}

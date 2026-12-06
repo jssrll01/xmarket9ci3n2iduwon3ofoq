@@ -33,11 +33,14 @@ export default function MyDownloads() {
   const dl = async (r) => {
     if (busy) return;
     setBusy(r.item_id);
-    const { data, error } = await supabase.storage.from('digital-files').createSignedUrl(r.path, 60, { download: r.name || true });
+    const g = await supabase.rpc('digital_get_download', { p_item: r.item_id });
+    if (g.error || !g.data || !g.data.ok) { setBusy(''); show((g.data && g.data.error) || 'Could not prepare your download. Please try again.'); load(); return; }
+    const { data, error } = await supabase.storage.from('digital-files').createSignedUrl(g.data.path, 60, { download: g.data.name || true });
     setBusy('');
     if (error || !data || !data.signedUrl) { show('Could not prepare your download. Please try again.'); return; }
     const a = document.createElement('a');
     a.href = data.signedUrl; a.rel = 'noopener'; a.download = r.name || '';
+    show(g.data.downloads_left > 0 ? g.data.downloads_left + ' downloads left' : 'Last download used'); load();
     document.body.appendChild(a); a.click(); a.remove();
   };
 
@@ -47,7 +50,7 @@ export default function MyDownloads() {
         <button className="icon-btn" aria-label="Back" onClick={back}><ArrowLeft size={20} /></button>
         <div>
           <h2 style={{ fontSize: 20, fontWeight: 800, margin: 0 }}>My Downloads</h2>
-          <div style={{ fontSize: 13, color: 'var(--muted)' }}>Files you bought. Download them again any time.</div>
+          <div style={{ fontSize: 13, color: 'var(--muted)' }}>Each file can be downloaded 4 times within 3 days.</div>
         </div>
       </div>
       {rows === null && <CardListSkeleton count={3} />}

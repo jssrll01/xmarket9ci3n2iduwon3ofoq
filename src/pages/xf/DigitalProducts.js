@@ -12,12 +12,22 @@ import { CardListSkeleton } from '../../components/Skeleton';
 const peso = (n) => money(n, 'fixed');
 const size = (b) => (!b ? '' : b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
 
-async function startDownload(path, name) {
-  const { data, error } = await supabase.storage.from('digital-files').createSignedUrl(path, 60, { download: name || true });
-  if (error || !data || !data.signedUrl) throw new Error('Could not prepare your download. Tap Download to try again.');
+async function startDownload(itemId) {
+  const g = await supabase.rpc('digital_get_download', { p_item: itemId });
+  if (g.error) throw new Error(g.error.message || 'Could not prepare your download.');
+  if (!g.data || !g.data.ok) { const e = new Error((g.data && g.data.error) || 'This download is no longer available.'); e.reload = true; throw e; }
+  const name = g.data.name || '';
+  let url = '';
+  for (let k = 0; k < 2 && !url; k++) {
+    const r = await supabase.storage.from('digital-files').createSignedUrl(g.data.path, 60, { download: name || true });
+    if (r.data && r.data.signedUrl) url = r.data.signedUrl;
+    else if (k === 0) await new Promise((res) => setTimeout(res, 400));
+  }
+  if (!url) { const e = new Error('Could not prepare your download. Tap Download to try again.'); e.reload = true; throw e; }
   const a = document.createElement('a');
-  a.href = data.signedUrl; a.rel = 'noopener'; a.download = name || '';
+  a.href = url; a.rel = 'noopener'; a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
+  return g.data.downloads_left;
 }
 
 export default function DigitalProducts() {
@@ -42,7 +52,13 @@ export default function DigitalProducts() {
   }, [user]);
   useEffect(() => { load(); }, [load]);
 
-  const dl = async (path, name) => { try { await startDownload(path, name); } catch (e) { show(e.message); } };
+  const dl = async (itemId) => {
+    try {
+      const left = await startDownload(itemId);
+      show(left > 0 ? (left === 1 ? '1 download left' : left + ' downloads left') : 'Last download used');
+      load();
+    } catch (e) { show(e.message); if (e.reload) load(); }
+  };
 
   const buy = async (it) => {
     if (!user) return nav('/signin');
@@ -56,8 +72,8 @@ export default function DigitalProducts() {
     if (!data || !data.ok) { if (!data || data.error !== 'Cancelled') show((data && data.error) || 'Purchase failed.'); return; }
     refs.current[it.id] = null;
     await load();
-    if (data.receipt) showReceipt(data.receipt); else show('Paid. Your download is starting.');
-    if (data.path) dl(data.path, data.name);
+    if (data.receipt) showReceipt(data.receipt); else show(data.owned ? 'You already own this file. Tap Download to get it.' : 'Paid. Your download is starting.');
+    if (!data.owned) dl(it.id);
   };
 
   return (
@@ -74,11 +90,11 @@ export default function DigitalProducts() {
             <span className="neu-ic" style={{ width: 44, height: 44, minWidth: 44, borderRadius: 12, border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><FileText size={20} /></span>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div title={it.title} style={{ fontWeight: 800, fontSize: 13, lineHeight: 1.3, overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', wordBreak: 'break-word' }}>{it.title}</div>
-              <div style={{ fontSize: 12, color: 'var(--muted)' }}>{size(it.file_size)}{own ? ' · Purchased' : ' · Final sale'}</div>
+              <div style={{ fontSize: 12, color: 'var(--muted)' }}>{size(it.file_size)}{own ? ' · Purchased' + (typeof own.downloads_left === 'number' ? ' · ' + (own.downloads_left === 1 ? '1 download left' : own.downloads_left + ' downloads left') : '') : ' · Final sale'}</div>
               {!own && <div style={{ fontWeight: 900, color: '#2563EB', marginTop: 2 }}>{it.price > 0 ? peso(it.price) : 'Free'}</div>}
             </div>
             {own
-              ? <button className="btn-primary" style={{ padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 6 }} onClick={() => dl(own.path, own.name)}><Download size={15} /> Download</button>
+              ? <button className="btn-primary" style={{ padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 6 }} onClick={() => dl(it.id)}><Download size={15} /> Download</button>
               : <button className="btn-primary" style={{ padding: '10px 16px', flexShrink: 0 }} disabled={!!busy} onClick={() => buy(it)}>{busy === it.id ? 'Paying…' : 'Buy'}</button>}
           </div>
         );

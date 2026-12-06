@@ -85,3 +85,10 @@
 .mo4-bump{animation:mo4Bump 200ms ease-out both}
 @keyframes mo4Bump{0%{scale:1}45%{scale:1.12}100%{scale:1}}
 @media (prefers-reduced-motion:reduce){.mo4-bump{animation:none}}
+
+/* batch 4b */
+.mo4-pulse{animation:mo4Pulse 2s ease-in-out infinite}
+@keyframes mo4Pulse{0%,100%{scale:1;opacity:1}50%{scale:1.25;opacity:.75}}
+.mo4-row{animation:mo4Row 220ms ease-out both}
+@keyframes mo4Row{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+@media (prefers-reduced-motion:reduce){.mo4-pulse,.mo4-row{animation:none}}

@@ -91,7 +91,7 @@ export default function Cart() {
       </div>
 
       {items.map(i => (
-        <div key={i.rowId} className="card"
+        <div key={i.rowId} className="card mo4-row"
           style={{ padding: 12, marginBottom: 10, display: 'flex', gap: 12 }}>
           <SmartImage src={(i.images && i.images[0]) || 'https://via.placeholder.com/64?text=X'} alt={i.name}
             style={{ width: 64, height: 64, borderRadius: 12, flexShrink: 0, background: "var(--card)" }} />

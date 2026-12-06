@@ -460,7 +460,7 @@ export default function Home() {
             <Link to="/notifications" className="icon-btn" aria-label="Notifications">
               <Bell size={20} />
               {unread > 0 && (
-                <span style={{
+                <span className="mo4-pulse" style={{
                   position: 'absolute', top: 6, right: 6,
                   width: 8, height: 8, borderRadius: '50%',
                   background: '#DC2626',

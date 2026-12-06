@@ -1,0 +1,17 @@
+@keyframes mo2Fade{from{opacity:0}to{opacity:1}}
+@keyframes mo2FadeOut{from{opacity:1}to{opacity:0}}
+@keyframes mo2SheetUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes mo2PopIn{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes mo2PopOut{from{opacity:1;transform:none}to{opacity:0;transform:scale(.97)}}
+@keyframes mo2ToastIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes mo2ToastOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(8px)}}
+.mo2-backdrop{animation:mo2Fade 180ms ease-out both}
+.mo2-sheet{animation:mo2SheetUp 240ms cubic-bezier(.22,1,.36,1) both}
+.mo2-pop{animation:mo2PopIn 200ms ease-out both}
+.mo2-toast-in{animation:mo2ToastIn 220ms ease-out both}
+.mo2-toast-out{animation:mo2ToastOut 180ms ease-in both}
+.dialog-backdrop.mo2-out{animation:mo2FadeOut 160ms ease-in both !important;pointer-events:none}
+.dialog-backdrop.mo2-out .dialog{animation:mo2PopOut 160ms ease-in both !important}
+@media (prefers-reduced-motion:reduce){
+.mo2-backdrop,.mo2-sheet,.mo2-pop,.mo2-toast-in,.mo2-toast-out,.dialog-backdrop.mo2-out,.dialog-backdrop.mo2-out .dialog{animation:none !important}
+}

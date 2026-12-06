@@ -3,7 +3,7 @@ import React from 'react';
 export default function StockModal({ open, message, onClose }) {
   if (!open) return null;
   return (
-    <div
+    <div className="mo2-backdrop"
       onClick={onClose}
       style={{
         position: 'fixed', inset: 0,
@@ -12,7 +12,7 @@ export default function StockModal({ open, message, onClose }) {
         zIndex: 2000, padding: 20,
       }}
     >
-      <div
+      <div className="mo2-pop"
         onClick={(e) => e.stopPropagation()}
         style={{
           background: '#fff', borderRadius: 18,

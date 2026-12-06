@@ -1,0 +1,74 @@
+/* XMARKET motion, batch 1. Animates only transform, opacity and scale. Reduced motion = no animation. */
+:root {
+  --mo-fast: 150ms;
+  --mo-med: 220ms;
+  --mo-slow: 300ms;
+  --mo-ease: cubic-bezier(.22, .61, .36, 1);
+  --mo-d: clamp(8px, 1.6vw + 4px, 16px);
+}
+
+:where(button, a[href], [role="button"], summary, input, select, textarea):focus-visible {
+  outline: 2px solid rgba(37, 99, 235, .55);
+  outline-offset: 2px;
+}
+.is-loading { pointer-events: none; opacity: .75; }
+.mo-ripple {
+  position: fixed; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%;
+  background: rgba(37, 99, 235, .18); pointer-events: none; z-index: 2147483000; opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, a[href], [role="button"], summary, input[type="button"], .anim-press, .anim-tap) {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @supports (scale: 1) {
+    :where(button, a[href], [role="button"], summary, input[type="button"], .anim-press) {
+      transition: scale var(--mo-fast) var(--mo-ease);
+    }
+    :where(button, [role="button"], summary, input[type="button"], .anim-press):active:not(:disabled):not([aria-disabled="true"]):not([type="submit"]):not([data-no-anim]):not([data-no-anim] *) {
+      scale: .97;
+    }
+    :where(a[href]):active:not([aria-disabled="true"]):not([data-no-anim]):not([data-no-anim] *) {
+      scale: .98;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .anim-lift { transition: translate var(--mo-fast) var(--mo-ease); }
+      .anim-lift:hover { translate: 0 -2px; }
+    }
+  }
+
+  @keyframes mo-fade-up { from { opacity: 0; transform: translate3d(0, var(--mo-d), 0); } }
+  @keyframes mo-fade { from { opacity: 0; } }
+  @keyframes mo-pop { 0% { opacity: 0; transform: scale(.97); } 60% { opacity: 1; transform: scale(1.03); } 100% { transform: scale(1); } }
+  @keyframes mo-slide-in { from { opacity: 0; transform: translate3d(var(--mo-d), 0, 0); } }
+  @keyframes mo-slide-up { from { opacity: 0; transform: translate3d(0, 16px, 0); } }
+  @keyframes mo-breathe { 0%, 100% { opacity: .75; } 50% { opacity: .45; } }
+  @keyframes mo-spin { to { transform: rotate(360deg); } }
+
+  .anim-fade-up { animation: mo-fade-up var(--mo-med) var(--mo-ease) backwards; }
+  .anim-fade { animation: mo-fade var(--mo-med) var(--mo-ease) backwards; }
+  .anim-pop { animation: mo-pop var(--mo-slow) var(--mo-ease) backwards; }
+  .anim-slide-in { animation: mo-slide-in var(--mo-med) var(--mo-ease) backwards; }
+  .anim-slide-up { animation: mo-slide-up var(--mo-med) var(--mo-ease) backwards; }
+  .is-loading { animation: mo-breathe 1s ease-in-out infinite; }
+  .anim-spin { animation: mo-spin .8s linear infinite; }
+
+  /* list stagger: 30ms per item, only the first 8 children animate */
+  .anim-stagger > * { animation: mo-fade-up var(--mo-med) var(--mo-ease) backwards; }
+  .anim-stagger > *:nth-child(2) { animation-delay: 30ms; }
+  .anim-stagger > *:nth-child(3) { animation-delay: 60ms; }
+  .anim-stagger > *:nth-child(4) { animation-delay: 90ms; }
+  .anim-stagger > *:nth-child(5) { animation-delay: 120ms; }
+  .anim-stagger > *:nth-child(6) { animation-delay: 150ms; }
+  .anim-stagger > *:nth-child(7) { animation-delay: 180ms; }
+  .anim-stagger > *:nth-child(8) { animation-delay: 210ms; }
+  .anim-stagger > *:nth-child(n+9) { animation: none; }
+
+  /* scroll reveal (hidden only when JS has switched motion on) */
+  html.mo-on .reveal {
+    opacity: 0; transform: translate3d(0, var(--mo-d), 0);
+    transition: opacity var(--mo-slow) var(--mo-ease), transform var(--mo-slow) var(--mo-ease);
+  }
+  html.mo-on .reveal.is-in { opacity: 1; transform: none; }
+}

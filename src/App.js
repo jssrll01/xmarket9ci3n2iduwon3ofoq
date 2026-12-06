@@ -6,6 +6,7 @@ import MarketShop from './pages/MarketShop';
 import Articles from './pages/Articles';
 import React from 'react';
 import LiveRoutes from './components/LiveRoutes';
+import { PageTransition } from './lib/motion';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import CreatorStudio from './pages/CreatorStudio';
 import CreatorReferrals from './pages/CreatorReferrals';
@@ -141,7 +142,7 @@ function Router() {
 <PinHost />
 <DeviceWatch />
 
-      <LiveRoutes><Routes>
+      <PageTransition><LiveRoutes><Routes>
         <Route path="/preferences" element={<Navigate to="/settings" replace />} />
           <Route path="/request-money" element={<RequestMoney />} />
           <Route path="/pay/:token" element={<PayRequest />} />
@@ -259,7 +260,7 @@ function Router() {
         <Route path="/support" element={<Xupport />} />
         <Route path="*" element={<NotFound />} />
       <Route path="/xcoin" element={<XCoin />} />
-</Routes></LiveRoutes>
+</Routes></LiveRoutes></PageTransition>
       <LaunchPopups />
       <BottomNav />
     </>

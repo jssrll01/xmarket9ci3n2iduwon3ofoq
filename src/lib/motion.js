@@ -143,15 +143,28 @@ export function PageTransition({ children }) {
     if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return false;
     if (b.hasAttribute('data-no-anim') || b.hasAttribute('data-no-longpress')) return false;
     if (b.getAttribute('type') === 'submit') return false;
+    if (b.tagName === 'A' && (b.target === '_blank' || b.hasAttribute('download'))) return false;
     var t = (b.getAttribute('aria-label') || '') + ' ' + (b.textContent || '');
     return !SKIP.test(t);
   }
   function clear() { if (timer) { clearTimeout(timer); timer = null; } }
+  function __moPick(n) {
+    if (!n || !n.closest) return null;
+    var c = n.closest(SEL + ',a[href]');
+    if (c) return c;
+    var i = 0;
+    while (n && n.nodeType === 1 && n !== document.body && i < 6) {
+      if (n.matches('input,textarea,select,label,video,audio')) return null;
+      try { if (getComputedStyle(n).cursor === 'pointer') return n; } catch (err) { /* ignore */ }
+      n = n.parentNode; i++;
+    }
+    return null;
+  }
   document.addEventListener('pointerdown', function (e) {
     clear();
     block = null;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    var b = e.target && e.target.closest ? e.target.closest(SEL) : null;
+    var b = __moPick(e.target);
     if (!ok(b)) { btn = null; return; }
     btn = b; sx = e.clientX; sy = e.clientY;
     timer = setTimeout(function () {
@@ -178,6 +191,6 @@ export function PageTransition({ children }) {
     }
   }, true);
   document.addEventListener('contextmenu', function (e) {
-    if (e.target && e.target.closest && e.target.closest(SEL)) e.preventDefault();
+    if (__moPick(e.target)) e.preventDefault();
   });
 })();

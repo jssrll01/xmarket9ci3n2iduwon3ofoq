@@ -72,3 +72,11 @@
   }
   html.mo-on .reveal.is-in { opacity: 1; transform: none; }
 }
+
+/* batch 3 */
+:where(.sk){position:relative;overflow:hidden}
+.sk::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-100%);animation:mo3Shimmer 1.3s ease-in-out infinite}
+@keyframes mo3Shimmer{to{transform:translateX(100%)}}
+.page-enter>h2{animation:mo3Head 240ms ease-out both}
+@keyframes mo3Head{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+@media (prefers-reduced-motion:reduce){.sk::after,.page-enter>h2{animation:none}}

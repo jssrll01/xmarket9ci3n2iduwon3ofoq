@@ -757,7 +757,7 @@ export default function Home() {
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, padding: '0 16px' }}>
           {filtered.map((p, i) => (
-            <div key={p.id} className="card fade-up" style={{ borderRadius: 18, overflow: 'hidden', animationDelay: Math.min(i * 40, 400) + 'ms', position: 'relative' }}>
+            <div key={p.id} className="card fade-up" style={{ borderRadius: 18, overflow: 'hidden', animationDelay: Math.min(i, 7) * 30 + 'ms', position: 'relative' }}>
               <button
                 onClick={(e) => toggleWishlist(p, e)}
                 aria-label="Wishlist"

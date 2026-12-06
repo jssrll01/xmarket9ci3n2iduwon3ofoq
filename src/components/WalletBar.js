@@ -2,6 +2,7 @@ import { money } from '../lib/currency';
 import { Coins as CoinsI } from 'lucide-react';
 import { Gamepad2 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
+import AnimNum from './AnimNum';
 import { Link } from 'react-router-dom';
 import { Wallet, CreditCard } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -61,7 +62,7 @@ export default function WalletBar() {
       <div style={{ borderRadius: 14, background: 'var(--card)', border: '1px solid var(--border)', overflow: 'hidden', display: 'flex', alignItems: 'stretch' }}>
         <Cell to="/xwallet" grad="linear-gradient(135deg, #14B8A6, #0F766E)"
           icon={<Wallet size={18} color="#fff" />} label="Xwallet"
-          sub={user ? (balance === null ? '...' : money(Number(balance), 'tofixed')) : 'Sign in'} />
+          sub={user ? (balance === null ? '...' : <AnimNum value={Number(balance)} format={(n) => money(n, 'tofixed')} />) : 'Sign in'} />
         {divider}
         {divider}
         <Cell to="/xcoin" grad="linear-gradient(135deg, #3B82F6, #2563EB)" icon={<CoinsI size={18} color="#fff" />} label="XCOIN" sub="Market" />

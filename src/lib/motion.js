@@ -123,3 +123,61 @@ export function PageTransition({ children }) {
   }, [pathname]);
   return <div ref={ref}>{children}</div>;
 }
+
+
+// long press (0.3 s) on a button acts as one tap
+(function () {
+  if (typeof document === 'undefined' || window.__moLP) return;
+  window.__moLP = true;
+  var HOLD = 300;
+  var MOVE = 10;
+  var SEL = 'button,[role="button"],input[type="button"]';
+  var SKIP = /place order|pay|confirm|send|withdraw|transfer|top.?up|buy|purchase|submit|checkout|gift|delete|remove|clear|sign out|log ?out/i;
+  var timer = null;
+  var btn = null;
+  var sx = 0;
+  var sy = 0;
+  var block = null;
+  var blockT = null;
+  function ok(b) {
+    if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true') return false;
+    if (b.hasAttribute('data-no-anim') || b.hasAttribute('data-no-longpress')) return false;
+    if (b.getAttribute('type') === 'submit') return false;
+    var t = (b.getAttribute('aria-label') || '') + ' ' + (b.textContent || '');
+    return !SKIP.test(t);
+  }
+  function clear() { if (timer) { clearTimeout(timer); timer = null; } }
+  document.addEventListener('pointerdown', function (e) {
+    clear();
+    block = null;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    var b = e.target && e.target.closest ? e.target.closest(SEL) : null;
+    if (!ok(b)) { btn = null; return; }
+    btn = b; sx = e.clientX; sy = e.clientY;
+    timer = setTimeout(function () {
+      timer = null;
+      if (!btn || !document.contains(btn) || !ok(btn)) return;
+      btn.click();
+      block = btn;
+      clearTimeout(blockT);
+      blockT = setTimeout(function () { block = null; }, 1200);
+      try { if (navigator.vibrate) navigator.vibrate(12); } catch (err) { /* ignore */ }
+    }, HOLD);
+  }, { passive: true });
+  document.addEventListener('pointermove', function (e) {
+    if (timer && Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > MOVE) clear();
+  }, { passive: true });
+  document.addEventListener('pointerup', clear, { passive: true });
+  document.addEventListener('pointercancel', clear, { passive: true });
+  window.addEventListener('scroll', clear, { passive: true, capture: true });
+  document.addEventListener('click', function (e) {
+    if (block && e.isTrusted && block.contains(e.target)) {
+      block = null;
+      e.stopPropagation();
+      e.preventDefault();
+    }
+  }, true);
+  document.addEventListener('contextmenu', function (e) {
+    if (e.target && e.target.closest && e.target.closest(SEL)) e.preventDefault();
+  });
+})();

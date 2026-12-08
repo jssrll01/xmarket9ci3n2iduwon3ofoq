@@ -14,7 +14,7 @@ export default function PwaInstallBanner() {
   const [mode, setMode] = useState(''); // '' | 'prompt' | 'ios'
 
   const check = useCallback(() => {
-    if (window.location.pathname.indexOf('/embed') === 0 || standalone() || snoozed()) { setMode(''); return; }
+    if (standalone() || snoozed()) { setMode(''); return; }
     if (window.__deferredPrompt) setMode('prompt');
     else if (isIos()) setMode('ios');
     else setMode('');

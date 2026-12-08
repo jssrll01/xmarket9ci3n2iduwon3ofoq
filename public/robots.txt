@@ -4,5 +4,7 @@ Disallow: /checkout
 Disallow: /cart
 Disallow: /notifications
 Disallow: /settings
+Disallow: /embed
+Disallow: /support
 
-Sitemap: https://xmarket.example/sitemap.xml
+Sitemap: https://xmarket-app.shop/sitemap.xml

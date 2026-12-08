@@ -42,7 +42,6 @@ function decorate(b) {
 }
 
 function run() {
-  if (window.location.pathname.indexOf('/embed') === 0) return;
   document.querySelectorAll('[' + MARK + ']').forEach((s) => {
     const n = s.nextElementSibling;
     const ok = n && (isPay(n) || Array.prototype.some.call(n.querySelectorAll('button'), isPay));

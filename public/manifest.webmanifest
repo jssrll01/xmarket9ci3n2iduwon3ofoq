@@ -1,7 +1,7 @@
 {
-  "name": "XMARKET — Your World of Great Deals",
+  "name": "XMARKET",
   "short_name": "XMARKET",
-  "description": "Shop from verified sellers, pay with Xwallet, get same-day delivery.",
+  "description": "Digital products marketplace. Pay with Xwallet.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

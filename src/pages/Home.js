@@ -6,7 +6,7 @@ import BackToTop from '../components/BackToTop';
 import { SHOWCASE_PAGES } from './showcaseConfig';
 import WalletBar from '../components/WalletBar';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, X, ShoppingCart, Bell, ChevronDown, Check, Menu, Store, HelpCircle, MoreHorizontal, BadgeCheck, PackageSearch, User, Heart, Settings, LogOut, SlidersHorizontal, Sparkles, MessageSquare } from 'lucide-react';
+import { Search, X, ShoppingCart, Bell, ChevronDown, Check, Menu, Store, HelpCircle, MoreHorizontal, BadgeCheck, PackageSearch, User, Heart, Settings, LogOut, SlidersHorizontal, MessageSquare } from 'lucide-react';
 import { fetchProducts, fetchProductStatsMap } from '../lib/products';
 import { supabase as bannerDb } from '../lib/supabase';
 import { sortByStock, isOutOfStock } from '../lib/stock';
@@ -160,9 +160,6 @@ function Drawer({ open, onClose }) {
           <button onClick={onClose} className="icon-btn"><X size={20} /></button>
         </div>
 
-        <button style={row} onClick={() => go('/support')}>
-          <Sparkles size={20} color="var(--primary)" /> Xautomated Support
-        </button>
         <button style={row} onClick={() => go('/help')}>
           <HelpCircle size={20} color="var(--primary)" /> Help
         </button>
@@ -360,7 +357,7 @@ export default function Home() {
     }
   };
 
-  const order = ['All', 'MALL', 'Food', 'E-Book', 'Website', 'Device', 'Mobile', 'Accessories'];
+  const order = ['All'];
   const found = Array.from(new Set(products.map(p => p.category)));
   const categories = [...order.filter(c => c === 'All' || found.includes(c)), ...found.filter(c => c && !order.includes(c))];
 

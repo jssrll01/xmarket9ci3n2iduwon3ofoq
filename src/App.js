@@ -32,8 +32,6 @@ import Home from './pages/Home';
 import ProductDetails from './pages/ProductDetails';
 import Cart from './pages/Cart';
 import Checkout from './pages/Checkout';
-import EmbedProduct from './pages/EmbedProduct';
-import EmbedBuilder from './pages/EmbedBuilder';
 import Notifications from './pages/Notifications';
 import CustomerService from './pages/CustomerService';
 import Help from './pages/Help';
@@ -94,7 +92,6 @@ import Advertising from './pages/Advertising';
 import OffPlatformAds from './pages/OffPlatformAds';
 import Coins from './pages/Coins';
 import MegaVoucher from './pages/MegaVoucher';
-import Xupport from './pages/Xupport';
 import Settings from './pages/Settings';
 import SignUp from './pages/SignUp';
 import Profile from './pages/Profile';
@@ -168,8 +165,6 @@ function Router() {
         <Route path="/store/:store" element={<SellerProfile />} />
         <Route path="/rewards" element={<Rewards />} />
         <Route path="/search" element={<SearchPage />} />
-        <Route path="/embed/:id" element={<EmbedProduct />} />
-        <Route path="/embed-builder" element={<EmbedBuilder />} />
         <Route path="/creator-studio" element={<CreatorStudio />} />
         <Route path="/creator-studio/referrals" element={<CreatorReferrals />} />
         <Route path="/creator-studio/followers" element={<CreatorFollowers />} />
@@ -257,7 +252,6 @@ function Router() {
         <Route path="/off-platform-ads" element={<OffPlatformAds />} />
         <Route path="/coins" element={<Coins />} />
         <Route path="/mega-voucher" element={<MegaVoucher />} />
-        <Route path="/support" element={<Xupport />} />
         <Route path="*" element={<NotFound />} />
       <Route path="/xcoin" element={<XCoin />} />
 </Routes></LiveRoutes></PageTransition>

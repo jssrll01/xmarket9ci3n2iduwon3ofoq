@@ -1,14 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://xmarket.example/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
-  <url><loc>https://xmarket.example/mall</loc><changefreq>daily</changefreq><priority>0.9</priority></url>
-  <url><loc>https://xmarket.example/vouchers</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://xmarket.example/mega-voucher</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://xmarket.example/coins</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://xmarket.example/advertising</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://xmarket.example/help</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://xmarket.example/terms</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://xmarket.example/privacy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://xmarket.example/refund</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
-  <url><loc>https://xmarket.example/customer-service</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://xmarket-app.shop/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://xmarket-app.shop/help</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://xmarket-app.shop/terms</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://xmarket-app.shop/privacy</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>

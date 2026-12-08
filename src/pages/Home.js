@@ -6,7 +6,7 @@ import BackToTop from '../components/BackToTop';
 import { SHOWCASE_PAGES } from './showcaseConfig';
 import WalletBar from '../components/WalletBar';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, X, ShoppingCart, Bell, ChevronDown, Check, Menu, Store, HelpCircle, MoreHorizontal, BadgeCheck, PackageSearch, User, Heart, Settings, LogOut, SlidersHorizontal, MessageSquare } from 'lucide-react';
+import { Search, X, ShoppingCart, Bell, ChevronDown, Check, Menu, Store, HelpCircle, MoreHorizontal, BadgeCheck, PackageSearch, User, Heart, Settings, LogOut, SlidersHorizontal, MessageSquare, ExternalLink } from 'lucide-react';
 import { fetchProducts, fetchProductStatsMap } from '../lib/products';
 import { supabase as bannerDb } from '../lib/supabase';
 import { sortByStock, isOutOfStock } from '../lib/stock';
@@ -165,6 +165,9 @@ function Drawer({ open, onClose }) {
         </button>
         <button style={row} onClick={() => go('/more')}>
           <MoreHorizontal size={20} color="var(--primary)" /> More
+        </button>
+        <button style={row} onClick={() => { window.location.href = 'https://zynqui-appstore.onrender.com'; }}>
+          <ExternalLink size={20} color="var(--primary)" /> View more apps
         </button>
       </div>
     </div>

@@ -18,9 +18,8 @@ import { supabase } from '../lib/supabase';
 import StockModal from '../components/StockModal';
 import { isOutOfStock } from '../lib/stock';
 import { fetchWallet } from '../lib/xwallet';
+import { uploadImage } from '../lib/upload';
 
-const CLD_CLOUD = 'bvw3okdf';
-const CLD_PRESET = 'xmarket_receipts';
 
 const PAYMENTS_FALLBACK = [
   { id: 'gcash', label: 'GCash',
@@ -335,14 +334,8 @@ export default function Checkout() {
 // Upload receipt straight to Cloudinary (unsigned) and save the link on the order
         if (receipt?.dataUrl) {
           try {
-            const fd = new FormData();
-            fd.append('file', receipt.dataUrl);
-            fd.append('upload_preset', CLD_PRESET);
-            fd.append('folder', 'Xmarket/OrderReceipts');
-            const up = await fetch('https://api.cloudinary.com/v1_1/' + CLD_CLOUD + '/image/upload', { method: 'POST', body: fd });
-            const upj = await up.json().catch(() => ({}));
-            if (!up.ok || !upj.secure_url) throw new Error(upj?.error?.message || 'Receipt upload failed');
-            const { data: rr, error: rErr } = await supabase.rpc('set_order_receipt', { p_order_code: newOrderId, p_url: upj.secure_url });
+            const receiptUrl = await uploadImage(receipt.dataUrl, 'receipts', { max: 1600 });
+            const { data: rr, error: rErr } = await supabase.rpc('set_order_receipt', { p_order_code: newOrderId, p_url: receiptUrl });
             if (rErr || !rr?.ok) throw new Error(rErr?.message || rr?.error || 'Could not save receipt');
           } catch (receiptError) {
             console.error('[receipt] Upload failed:', receiptError);

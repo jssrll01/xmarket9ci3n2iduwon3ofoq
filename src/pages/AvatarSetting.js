@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/Toast';
 import { Avatar } from './socialsUi';
+import { uploadImage } from '../lib/upload';
 
 const left = (ms) => {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -39,17 +40,7 @@ export default function AvatarSetting() {
     if (!window.confirm('Use this photo? You can change it again only after 7 days.')) return;
     try {
       setPct(0);
-      const fd = new FormData(); fd.append('file', f); fd.append('upload_preset', 'xmarket_user_profile');
-      const j = await new Promise((resolve, reject) => {
-        const x = new XMLHttpRequest();
-        x.open('POST', 'https://api.cloudinary.com/v1_1/bvw3okdf/image/upload');
-        x.upload.onprogress = (ev) => { if (ev.lengthComputable) setPct(Math.round((ev.loaded / ev.total) * 100)); };
-        x.onload = () => { try { resolve(JSON.parse(x.responseText)); } catch (er) { reject(new Error('Upload failed. Try again.')); } };
-        x.onerror = () => reject(new Error('Network error. Try again.'));
-        x.send(fd);
-      });
-      if (!j.secure_url) throw new Error('Upload failed. Try again.');
-      const url = j.secure_url.replace('/upload/', '/upload/c_fill,w_300,h_300,g_auto/');
+      const url = await uploadImage(f, 'avatars', { square: 400, quality: 0.85, onProgress: setPct });
       const { data, error } = await supabase.rpc('set_my_avatar', { p_url: url });
       if (error) throw new Error(error.message);
       if (!data.ok) throw new Error(data.error);

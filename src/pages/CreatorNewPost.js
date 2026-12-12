@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import { useToast } from '../components/Toast';
 import { useCfg, loadSetting } from '../lib/cfg';
 import { Sk, SkStyle } from './socialsUi';
+import { uploadImage } from '../lib/upload';
 
 const RULES_FALLBACK = [
   'No nudity, violence, hate speech or harassment.',
@@ -68,20 +69,10 @@ export default function CreatorNewPost() {
     if (!agree) return show('Accept the posting rules first.');
     setBusy(true);
     try {
-      const fd = new FormData();
-      fd.append('file', file); fd.append('upload_preset', 'xmarket_creator_upload');
-      const j = await new Promise((resolve, reject) => {
-        const x = new XMLHttpRequest();
-        x.open('POST', 'https://api.cloudinary.com/v1_1/bvw3okdf/image/upload');
-        x.upload.onprogress = (e) => { if (e.lengthComputable) setPct(Math.round((e.loaded / e.total) * 100)); };
-        x.onload = () => { try { resolve(JSON.parse(x.responseText)); } catch (er) { reject(new Error('Picture upload failed. Try again.')); } };
-        x.onerror = () => reject(new Error('Network error. Check your connection and try again.'));
-        x.send(fd);
-      });
+      const postImg = await uploadImage(file, 'posts', { max: 1600, onProgress: setPct });
       setPct(100);
-      if (!j.secure_url) throw new Error('Picture upload failed. Try again.');
       await supabase.rpc('creator_accept_rules');
-      const { data, error } = await supabase.rpc('creator_create_post', { p_description: desc, p_image_url: j.secure_url, p_links: cleanLinks, p_products: picked.map((x) => x.id) });
+      const { data, error } = await supabase.rpc('creator_create_post', { p_description: desc, p_image_url: postImg, p_links: cleanLinks, p_products: picked.map((x) => x.id) });
       if (error) throw new Error(error.message);
       if (!data.ok) throw new Error(data.error);
       setPct(0); show('Posted to XMARKET Socials'); nav('/socials');

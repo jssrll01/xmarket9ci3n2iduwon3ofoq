@@ -8,7 +8,7 @@ import { itemDiscount, loadDiscountRules } from '../lib/discount';
 import { useVip } from '../lib/vip';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, AlertCircle, X, CheckCircle2, Upload, Zap } from 'lucide-react';
+import { ArrowLeft, AlertCircle, X, CheckCircle2, Zap } from 'lucide-react';
 import { useCart } from '../CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/Toast';
@@ -18,15 +18,14 @@ import { supabase } from '../lib/supabase';
 import StockModal from '../components/StockModal';
 import { isOutOfStock } from '../lib/stock';
 import { fetchWallet } from '../lib/xwallet';
-import { uploadImage } from '../lib/upload';
 
 
 const PAYMENTS_FALLBACK = [
   { id: 'gcash', label: 'GCash',
-    note: 'Send payment to GCash number 09454408496 (JE*****L C.). Upload your receipt screenshot after payment. Scan the QR below.',
+    note: 'Send payment to GCash number 09454408496 (JE*****L C.). Scan the QR below.',
     qr: 'https://dmdjytkuwfudkqepkxkl.supabase.co/storage/v1/object/public/xmarket-images/admin/migrated/f1017545b5c8767a.jpg' },
   { id: 'maya', label: 'Maya',
-    note: 'Send payment to Maya number 09454408496 (JE*****L C.). Upload your receipt screenshot after payment. Scan the QR below.',
+    note: 'Send payment to Maya number 09454408496 (JE*****L C.). Scan the QR below.',
     qr: 'https://dmdjytkuwfudkqepkxkl.supabase.co/storage/v1/object/public/xmarket-images/admin/migrated/4d095f25ac4fcbf9.jpg' },
   { id: 'gotyme', label: 'Bank transfer',
     note: 'Transfer to: Gotyme Bank | Account Name: Jessrell Custodio | Account No: 0152 4915 7462. Send us a screenshot of the transfer confirmation.',
@@ -90,7 +89,6 @@ export default function Checkout() {
   const [placed, setPlaced] = useState(null);
   const [dlFiles, setDlFiles] = useState([]);
   const [orderError, setOrderError] = useState('');
-  const [receipt, setReceipt] = useState(null);
   const [gift, setGift] = useState({ on: false, email: '', message: '' });
   const [promoInput, setPromoInput] = useState('');
   const [promo, setPromo] = useState(null);
@@ -99,8 +97,6 @@ export default function Checkout() {
   const [xcardId, setXcardId] = useState(null);
   const [xcardError, setXcardError] = useState('');
   const [promoError, setPromoError] = useState('');
-  const [sendingReceipt, setSendingReceipt] = useState(false);
-  const [receiptSent, setReceiptSent] = useState(false);
   const [discountTiers, setDiscountTiers] = useState([]);
   useEffect(() => {
     let alive = true;
@@ -184,23 +180,6 @@ export default function Checkout() {
     barangay: 'Barangay', postalCode: 'Postal Code'
   };
   const REQUIRED = Object.keys(LABELS);
-
-  const handleReceipt = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => setReceipt({ name: file.name, dataUrl: reader.result });
-    reader.readAsDataURL(file);
-  };
-
-  const sendReceipt = async () => {
-    if (!receipt) return;
-    setSendingReceipt(true);
-    try {
-      setReceiptSent(true);
-    } catch (err) { console.log('Receipt send failed:', err); }
-    setSendingReceipt(false);
-  };
 
   const applyPromo = async () => {
     if (promo) {
@@ -288,13 +267,6 @@ export default function Checkout() {
       
       const missingFields = requiredFields.filter(k => !form[k] || !form[k].trim());
 
-      // Receipt required for GCash/Maya/GoTyme
-      const needsReceipt = ['gcash', 'maya', 'gotyme'].includes(form.payment);
-      if (needsReceipt && !receipt) {
-        showToast('Please upload your payment receipt');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        return;
-      }
 
       if (missingFields.length > 0) {
         setMissing(missingFields);
@@ -330,18 +302,6 @@ export default function Checkout() {
         if (!res || !res.ok) throw new Error(res?.error || 'Failed to place order');
         setPlaced({ subtotal: Number(res.subtotal) || 0, discount: Number(res.discount) || 0, shipping: Number(res.shipping) || 0, payLabel: paymentLabel, delLabel: deliveryLabel });
         if (res.digital) getFiles(payloadItems.length).then((fs) => { setDlFiles(fs); fs.forEach((f, i) => setTimeout(() => startDownload(f), i * 900)); });
-
-// Upload receipt straight to Cloudinary (unsigned) and save the link on the order
-        if (receipt?.dataUrl) {
-          try {
-            const receiptUrl = await uploadImage(receipt.dataUrl, 'receipts', { max: 1600 });
-            const { data: rr, error: rErr } = await supabase.rpc('set_order_receipt', { p_order_code: newOrderId, p_url: receiptUrl });
-            if (rErr || !rr?.ok) throw new Error(rErr?.message || rr?.error || 'Could not save receipt');
-          } catch (receiptError) {
-            console.error('[receipt] Upload failed:', receiptError);
-            showToast('Order saved, but receipt upload failed. Contact support before paying again.');
-          }
-        }
 
         // Clear the cart
         await dispatch({ type: 'CLEAR' });
@@ -527,7 +487,6 @@ export default function Checkout() {
 
       {['gcash', 'maya', 'gotyme'].includes(form.payment) && (
         <div className="card" style={{ padding: 16, marginBottom: 12 }}>
-          <h3 style={{ marginBottom: 8 }}>Payment Receipt</h3>
           <style>{`
 .gf{margin:12px 0;border-radius:16px;border:1px solid #BFDBFE;background:linear-gradient(135deg,#fff,#EFF6FF);overflow:hidden}
 .gf-top{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer}
@@ -560,24 +519,6 @@ export default function Checkout() {
               <div className="gf-note">Make sure the selected delivery address is your friend's address, not yours.</div>
             </div></div></div>
           </div>
-          <label className="btn-outline" style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            gap: 8, padding: 12, cursor: 'pointer', width: '100%', borderRadius: 10
-          }}>
-            <Upload size={16} />
-            {receipt ? receipt.name : 'Upload Payment Receipt'}
-            <input type="file" accept="image/*" onChange={handleReceipt} style={{ display: 'none' }} />
-          </label>
-          {receipt && (
-            <button onClick={() => setReceipt(null)}
-              style={{
-                marginTop: 8, width: '100%', padding: 10, borderRadius: 10,
-                background: 'none', border: '1px solid var(--border)',
-                color: '#DC2626', fontSize: 12.5, fontWeight: 600, cursor: 'pointer'
-              }}>
-              Remove Receipt
-            </button>
-          )}
         </div>
       )}
 

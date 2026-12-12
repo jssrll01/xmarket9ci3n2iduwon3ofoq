@@ -98,3 +98,10 @@
 @media (prefers-reduced-motion:reduce){
 *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;animation-delay:0s !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
 }
+
+/* SPINNER KEEPS TURNING: loading indicators are exempt from reduced-motion and data-saver freezes */
+:root:root .spinner,
+:root:root .btn-primary .spinner,
+:root:root[data-saver] .spinner {
+  animation: spin .7s linear infinite !important;
+}

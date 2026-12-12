@@ -21,15 +21,6 @@ import { fetchWallet } from '../lib/xwallet';
 
 
 const PAYMENTS_FALLBACK = [
-  { id: 'gcash', label: 'GCash',
-    note: 'Send payment to GCash number 09454408496 (JE*****L C.). Scan the QR below.',
-    qr: 'https://dmdjytkuwfudkqepkxkl.supabase.co/storage/v1/object/public/xmarket-images/admin/migrated/f1017545b5c8767a.jpg' },
-  { id: 'maya', label: 'Maya',
-    note: 'Send payment to Maya number 09454408496 (JE*****L C.). Scan the QR below.',
-    qr: 'https://dmdjytkuwfudkqepkxkl.supabase.co/storage/v1/object/public/xmarket-images/admin/migrated/4d095f25ac4fcbf9.jpg' },
-  { id: 'gotyme', label: 'Bank transfer',
-    note: 'Transfer to: Gotyme Bank | Account Name: Jessrell Custodio | Account No: 0152 4915 7462. Send us a screenshot of the transfer confirmation.',
-    qr: 'https://dmdjytkuwfudkqepkxkl.supabase.co/storage/v1/object/public/xmarket-images/admin/migrated/671a43411c26cae4.jpg' },
   { id: 'xwallet', label: 'Xwallet Balance',
     note: 'Pay instantly with your Xwallet balance. Order will process immediately.' },
 ];
@@ -485,7 +476,7 @@ export default function Checkout() {
         )}
       </div>
 
-      {['gcash', 'maya', 'gotyme'].includes(form.payment) && (
+      {form.payment === 'xwallet' && (
         <div className="card" style={{ padding: 16, marginBottom: 12 }}>
           <style>{`
 .gf{margin:12px 0;border-radius:16px;border:1px solid #BFDBFE;background:linear-gradient(135deg,#fff,#EFF6FF);overflow:hidden}

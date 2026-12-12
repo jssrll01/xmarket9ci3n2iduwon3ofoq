@@ -1,6 +1,7 @@
 import { supabase } from './supabase';
 
 export const IMG_BUCKET = 'xmarket-images';
+const CLD_PRESETS = { avatars: 'xmarket_user_profile', posts: 'xmarket_creator_upload', reviews: 'xmarket_reviews' };
 
 // Shrinks and re-draws the picture as JPEG (also removes hidden data such as GPS). src: File, Blob or data URL.
 export function shrinkImage(src, { max = 1600, quality = 0.82, square = 0 } = {}) {
@@ -37,6 +38,21 @@ export async function uploadImage(src, folder, opts = {}) {
   const blob = await shrinkImage(src, shrink);
   if (blob.size > 5 * 1024 * 1024) throw new Error('Image is still too large');
   tick(40);
+  const preset = CLD_PRESETS[folder];
+  if (preset) {
+    const fd = new FormData();
+    fd.append('file', blob, rid() + '.jpg');
+    fd.append('upload_preset', preset);
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 60000);
+    let up;
+    try { up = await fetch('https://api.cloudinary.com/v1_1/bvw3okdf/image/upload', { method: 'POST', body: fd, signal: ctl.signal }); }
+    catch (e) { throw new Error('Upload timed out. Try again.'); }
+    finally { clearTimeout(to); }
+    const j = await up.json().catch(() => ({}));
+    if (!up.ok || !j.secure_url) throw new Error((j.error && j.error.message) || 'Upload failed. Try again.');
+    tick(100);
+    return j.secure_url;
+  }
   const path = folder + '/' + uid + '/' + rid() + '.jpg';
   const job = supabase.storage.from(IMG_BUCKET).upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false });
   const timeout = new Promise((_, rej) => setTimeout(() => rej(new Error('Upload timed out. Try again.')), 60000));

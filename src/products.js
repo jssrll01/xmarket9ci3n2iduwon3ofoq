@@ -102,7 +102,7 @@ export const products = [
     preorder: false,
     instant: false,
     images: [
-      'https://res.cloudinary.com/bvw3okdf/image/upload/v1791278793/file_000000004fdc81f8b23544c1901cbda9.png'
+      'https://dmdjytkuwfudkqepkxkl.supabase.co/storage/v1/object/public/xmarket-images/admin/migrated/6c89f1565beffa72.png'
     ],
     description: 'Polvoron by Mr. J is a delicious Filipino classic made with a rich, creamy, and delicately crumbly texture that makes every bite satisfying. With its familiar homemade-style taste, it\'s a simple yet delightful treat perfect for everyday snacking or sharing with family and friends.\n\nWhy You\'ll Love It\n• Classic Filipino Favorite – Enjoy the familiar taste and texture of traditional polvoron.\n• Rich & Creamy Texture – Soft, crumbly, and satisfying with every bite.\n• Variety of Flavors – Choose from available flavors to match your preference.\n• Individually Prepared & Packaged – Convenient for serving, sharing, or bringing anywhere.\n• Perfect for Any Occasion – Great for merienda, pasalubong, gifts, parties, celebrations, and everyday treats.\n\nPerfect For\n• Merienda and afternoon snacks\n• Pasalubong for family and friends\n• Gifts and giveaways\n• Parties and celebrations\n• Special occasions\n• Everyday cravings\n\nEach piece is prepared and packaged with care to provide a convenient and enjoyable Filipino treat. Product flavors, packaging, quantity, and availability may vary depending on the selected order.\n\nPolvoron by Mr. J — a classic Filipino treat made for every bite, every moment, and every occasion.',
     variants: ['Classic', 'Cookies and Cream']

@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useCfg, loadSetting } from '../../lib/cfg';
 import './auth.css';
 
-const LOGO_FALLBACK = 'https://res.cloudinary.com/bvw3okdf/image/upload/f_auto,q_auto,w_400,c_limit/v1793930341/mqfefdb3lxz5nrugsy5t.jpg';
+const LOGO_FALLBACK = 'https://dmdjytkuwfudkqepkxkl.supabase.co/storage/v1/object/public/xmarket-images/admin/migrated/3f6d66e555a875a3.jpg';
 
 export default function AuthShell({ title, subtitle, children, footer }) {
   const nav = useNavigate();

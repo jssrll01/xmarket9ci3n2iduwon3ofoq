@@ -12,13 +12,13 @@ import { submitTopupBilling } from '../lib/xwallet';
 const PAYMENTS_FALLBACK = [
   { id: 'gcash', label: 'GCash',
     note: 'Send payment to GCash number 09454408496 (JE*****L C.). Upload your receipt after payment. Scan the QR below.',
-    qr: 'https://res.cloudinary.com/bvw3okdf/image/upload/v1790593677/GCash-MyQR-28092026184016.PNG.jpg' },
+    qr: 'https://dmdjytkuwfudkqepkxkl.supabase.co/storage/v1/object/public/xmarket-images/admin/migrated/f1017545b5c8767a.jpg' },
   { id: 'maya', label: 'Maya',
     note: 'Send payment to Maya number 09454408496 (JE*****L C.). Upload your receipt after payment. Scan the QR below.',
-    qr: 'https://res.cloudinary.com/bvw3okdf/image/upload/v1790593882/myqr_1790592093301.jpg' },
+    qr: 'https://dmdjytkuwfudkqepkxkl.supabase.co/storage/v1/object/public/xmarket-images/admin/migrated/4d095f25ac4fcbf9.jpg' },
   { id: 'gotyme', label: 'Bank Transfer [Gotyme]',
     note: 'Transfer to: Gotyme Bank | Account Name: Jessrell Custodio | Account No: 0152 4915 7462.',
-    qr: 'https://res.cloudinary.com/bvw3okdf/image/upload/v1790592841/Screenshot_20260928_183617_GoTyme_PH.jpg' },
+    qr: 'https://dmdjytkuwfudkqepkxkl.supabase.co/storage/v1/object/public/xmarket-images/admin/migrated/671a43411c26cae4.jpg' },
 ];
 
 const FEE_RATE = 0.01;

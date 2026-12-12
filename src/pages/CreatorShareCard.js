@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase';
 import { useToast } from '../components/Toast';
 import { useCfg, loadSetting } from '../lib/cfg';
 
-const IMG_FALLBACK = 'https://res.cloudinary.com/bvw3okdf/image/upload/v1794045447/f7wp6kuxtrauehi6dbiw.jpg';
+const IMG_FALLBACK = 'https://dmdjytkuwfudkqepkxkl.supabase.co/storage/v1/object/public/xmarket-images/admin/migrated/94df24c2970b4bba.jpg';
 
 export default function CreatorShareCard() {
   const IMG = useCfg(() => loadSetting('share_card_url'), IMG_FALLBACK);

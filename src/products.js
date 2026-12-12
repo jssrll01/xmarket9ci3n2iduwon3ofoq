@@ -11,9 +11,7 @@ export const products = [
     verified: true,
     preorder: false,
     instant: true,
-    images: [
-      'https://res.cloudinary.com/bvw3okdf/image/upload/v1789624820/Purple_and_Black_Gradient_Esport_Presentation_20260917_135402_0000.png'
-    ],
+    images: [],
     description: 'Entrepreneurship Course App is a practical business learning program designed to help you build entrepreneurial knowledge, develop essential business skills, and understand how real businesses operate.\n\nGet lifetime access to the course and learn at your own pace—with continuous access to the lessons whenever you need them.\n\nWhat You Get\n• 449+ comprehensive lessons\n• Essential business and entrepreneurship topics\n• Sales, marketing, and business models\n• Revenue, finance, and operations\n• Networking, partnerships, and risk management\n\nPurchase once, learn for a lifetime.',
     variants: []
   },
@@ -29,9 +27,7 @@ export const products = [
     verified: true,
     preorder: false,
     instant: true,
-    images: [
-      'https://res.cloudinary.com/bvw3okdf/image/upload/v1789910027/Purple_and_Black_Gradient_Esport_Presentation_20260920_211016_0000.png'
-    ],
+    images: [],
     description: 'Pricee is an advanced business calculator designed to make pricing, costing, and financial calculations faster and more professional.\n\nCreate accurate calculations with ease, then generate a stunning, professional PDF report that you can download, save, or share with clients.\n\nFeatures\n• Advanced business calculation system\n• Professional pricing and costing tools\n• Customizable calculation inputs\n• Automatic totals and profit calculations\n• Instant PDF generation\n\nWhether you\'re a freelancer, entrepreneur, or business owner, Pricee helps turn complex calculations into polished, ready-to-use documents.',
     variants: []
   },
@@ -47,9 +43,7 @@ export const products = [
     verified: true,
     preorder: false,
     instant: true,
-    images: [
-      'https://res.cloudinary.com/bvw3okdf/image/upload/v1791013260/Purple_and_Black_Gradient_Esport_Presentation_20261003_153224_0000.png'
-    ],
+    images: [],
     description: 'ReceiptX is a professional business receipt maker designed to help businesses create clean, polished, and customizable receipts in just a few steps.\n\nChoose between portrait or landscape layouts and export your receipts in multiple formats, including 80mm thermal receipts, PDF, images, and more.\n\nFeatures\n• Professional receipt creation system\n• Customizable business and transaction details\n• Portrait and landscape layouts\n• 80mm thermal printer output\n• PDF and image export\n\nWhether for daily transactions, customer records, or professional documentation, ReceiptX makes receipt creation simple, flexible, and business-ready.',
     variants: []
   },
@@ -65,9 +59,7 @@ export const products = [
     verified: true,
     preorder: false,
     instant: true,
-    images: [
-      'https://res.cloudinary.com/bvw3okdf/image/upload/v1791026111/Screenshot_20261003_182053_WPS_Office.jpg'
-    ],
+    images: [],
     description: 'Explore a collection of 100 traditional Catholic prayers in Latin, accompanied by English translations for easier understanding and reflection.\n\nThis digital PDF provides a convenient way to read, study, and preserve these prayers in one organized collection.\n\nWhat You Get\n• 100 traditional Catholic prayers\n• Latin text with English translations\n• Organized collection for easy reference\n• Digital PDF format\n\nIdeal for personal prayer, learning Latin prayers, or exploring Catholic devotional traditions.',
     variants: []
   },
@@ -83,9 +75,7 @@ export const products = [
     verified: true,
     preorder: true,
     instant: false,
-    images: [
-      'https://res.cloudinary.com/bvw3okdf/image/upload/v1791073596/Screenshot_20261004_082135_Chrome.jpg'
-    ],
+    images: [],
     description: 'Modern Food Business Menu is a professionally designed digital menu service created to help restaurants, cafés, food stalls, bakeries, snack shops, and other food businesses present their products in a clean, organized, and visually appealing way.\n\nA well-designed menu makes it easier for customers to browse your offerings, understand your products, compare prices, and make purchasing decisions. This customizable menu is designed around your business identity, allowing you to showcase your brand name, products, descriptions, prices, images, colors, and preferred visual style.\n\nWhat\'s Included\n• Modern & Professional Design – A clean and visually appealing layout designed to present your menu professionally.\n• Organized Food Categories – Products can be arranged into clear sections for easier browsing.\n• Product Information – Includes product names, descriptions, prices, and images based on the information you provide.\n• Custom Branding – The design can be customized to match your business name, colors, branding, and overall style.\n• Easy-to-View Layout – Structured for clear and convenient viewing across supported digital formats.\n• Business-Focused Presentation – Designed to help your products look more organized, attractive, and professional.\n\nRevision & Update Policy\nYour purchase includes 1 month of free minor adjustments after delivery. Minor adjustments may include small text changes, price updates, or similar simple corrections.\n\nMajor revisions and additional updates beyond the included minor adjustments are available for a small additional fee, depending on the scope of the requested changes.\n\nPerfect For\n• Restaurants\n• Cafés\n• Bakeries\n• Food stalls\n• Snack businesses\n• Home-based food businesses\n• Beverage shops\n• Small food entrepreneurs\n• Other food-related businesses\n\nWhether you are launching a new food business or simply want to improve the way your existing menu is presented, this service provides a convenient way to create a professional, branded, and customer-friendly digital menu.\n\nShowcase your food with a menu that looks as good as your products.',
     variants: []
   },

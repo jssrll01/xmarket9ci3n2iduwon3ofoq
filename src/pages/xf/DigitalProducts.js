@@ -8,6 +8,7 @@ import { rpcPin, showReceipt } from '../../lib/pinBus';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../components/Toast';
 import { CardListSkeleton } from '../../components/Skeleton';
+import { dlLink } from '../../lib/dlProxy';
 
 const peso = (n) => money(n, 'fixed');
 const size = (b) => (!b ? '' : b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
@@ -25,7 +26,7 @@ async function startDownload(itemId) {
   }
   if (!url) { const e = new Error('Could not prepare your download. Tap Download to try again.'); e.reload = true; throw e; }
   const a = document.createElement('a');
-  a.href = url; a.rel = 'noopener'; a.download = name;
+  a.href = dlLink(url, name); a.rel = 'noopener'; a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
   return g.data.downloads_left;
 }

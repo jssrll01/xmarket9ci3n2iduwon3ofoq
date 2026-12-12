@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../components/Toast';
 import { money } from '../lib/currency';
 import { CardListSkeleton } from '../components/Skeleton';
+import { dlLink } from '../lib/dlProxy';
 
 const peso = (n) => money(n, 'fixed');
 const when = (d) => new Date(d).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -39,7 +40,7 @@ export default function MyDownloads() {
     setBusy('');
     if (error || !data || !data.signedUrl) { show('Could not prepare your download. Please try again.'); return; }
     const a = document.createElement('a');
-    a.href = data.signedUrl; a.rel = 'noopener'; a.download = r.name || '';
+    a.href = dlLink(data.signedUrl, g.data.name); a.rel = 'noopener'; a.download = g.data.name || '';
     show(g.data.downloads_left > 0 ? g.data.downloads_left + ' downloads left' : 'Last download used'); load();
     document.body.appendChild(a); a.click(); a.remove();
   };

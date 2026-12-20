@@ -5,11 +5,11 @@ import PillRow, { pillStyle } from '../components/PillRow';
 import BackToTop from '../components/BackToTop';
 import { SHOWCASE_PAGES } from './showcaseConfig';
 import WalletBar from '../components/WalletBar';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, X, ShoppingCart, Bell, ChevronDown, Check, Menu, Store, HelpCircle, MoreHorizontal, BadgeCheck, PackageSearch, User, Heart, Settings, LogOut, SlidersHorizontal, MessageSquare, ExternalLink } from 'lucide-react';
-import { fetchProducts, fetchProductStatsMap } from '../lib/products';
+import { fetchHomePage, fetchHomeCategories, HOME_PAGE_SIZE } from '../lib/products';
 import { supabase as bannerDb } from '../lib/supabase';
-import { sortByStock, isOutOfStock } from '../lib/stock';
+import { isOutOfStock } from '../lib/stock';
 import { priceRange, hasRealVariants } from '../lib/variants';
 import { supabase } from '../lib/supabase';
 import { unreadCount } from '../lib/notifications';
@@ -28,6 +28,7 @@ import UserMenu from '../components/UserMenu';
 import VariantPicker from '../components/VariantPicker';
 import { BoosterTag } from '../components/PerkBadges';
 import { safeUrl } from '../lib/secure';
+import Pager from '../components/Pager';
 
 
 // Banner copy — parallel to `banners` array in lib/products.js (index-aligned).
@@ -181,7 +182,20 @@ export default function Home() {
   const [search, setSearch] = useState((() => { try { return sessionStorage.getItem('xm_home_q') || ''; } catch (e) { return ''; } }));
   const [products, setProducts] = useState([]);
   const [productsLoading, setProductsLoading] = useState(true);
-  const [stats, setStats] = useState({});
+  const [params, setParams] = useSearchParams();
+  const page = Math.max(1, parseInt(params.get('page'), 10) || 1);
+  const [total, setTotal] = useState(0);
+  const [cats, setCats] = useState([]);
+  const [seed, setSeed] = useState(() => {
+    try {
+      let s = sessionStorage.getItem('xm_home_seed');
+      if (!s) { s = Math.random().toString(36).slice(2); sessionStorage.setItem('xm_home_seed', s); }
+      return s;
+    } catch (e) { return 'x'; }
+  });
+  const [dq, setDq] = useState(search.trim());
+  const listRef = useRef(null);
+  const pages = Math.max(1, Math.ceil(total / HOME_PAGE_SIZE));
   const [loadError, setLoadError] = useState(null);
   const [wishlist, setWishlist] = useState(new Set());
   const [unread, setUnread] = useState(0);
@@ -287,15 +301,39 @@ export default function Home() {
     requestAnimationFrame(attempt);
   }, [hydrated, productsLoading, products.length, startY]);
 
-  const loadProducts = React.useCallback(() => {
+  const setPage = (n, replace) => {
+    setParams(prev => {
+      const q = new URLSearchParams(prev);
+      if (n <= 1) q.delete('page'); else q.set('page', String(n));
+      return q;
+    }, { replace: !!replace });
+  };
+
+  useEffect(() => {
+    const t = setTimeout(() => setDq(search.trim()), 300);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  const filterKey = [dq, category, sort, minRating, storeFilter, seed].join('|');
+  const keyRef = useRef(filterKey);
+  const [reloadN, setReloadN] = useState(0);
+  const loadProducts = () => setReloadN(n => n + 1);
+
+  useEffect(() => {
+    if (keyRef.current !== filterKey) {
+      keyRef.current = filterKey;
+      if (page !== 1) { setPage(1, true); return undefined; }
+    }
     let alive = true;
     setLoadError(null);
     setProductsLoading(true);
-    Promise.all([fetchProducts(), fetchProductStatsMap()])
-      .then(([list, statsMap]) => {
+    fetchHomePage({ search: dq, category, store: storeFilter, minRating, sort, seed, page })
+      .then(res => {
         if (!alive) return;
-        setProducts(list);
-        setStats(statsMap);
+        const last = Math.max(1, Math.ceil(res.total / HOME_PAGE_SIZE));
+        if (page > last) { setPage(last, true); return; }
+        setProducts(res.items);
+        setTotal(res.total);
         setProductsLoading(false);
       })
       .catch(err => {
@@ -304,16 +342,27 @@ export default function Home() {
         setProductsLoading(false);
       });
     return () => { alive = false; };
-  }, []);
+  }, [page, filterKey, reloadN]);
 
-  useEffect(() => { loadProducts(); }, [loadProducts]);
+  const firstPage = useRef(true);
+  useEffect(() => {
+    if (firstPage.current) { firstPage.current = false; return; }
+    const el = listRef.current;
+    if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 8), behavior: 'smooth' });
+  }, [page]);
 
   useEffect(() => {
-    import('../lib/products').then(({ fetchProducts }) => {
-      fetchProducts().then(list => {
-        setTrending(list.slice().sort((a, b) => (b.sold || 0) - (a.sold || 0)).slice(0, 5));
-      });
-    });
+    let alive = true;
+    fetchHomeCategories().then(list => { if (alive) setCats(list); });
+    return () => { alive = false; };
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    fetchHomePage({ sort: 'best', page: 1, pageSize: 5 })
+      .then(r => { if (alive) setTrending(r.items); })
+      .catch(() => {});
+    return () => { alive = false; };
   }, []);
 
   useEffect(() => {
@@ -360,31 +409,9 @@ export default function Home() {
     }
   };
 
-  const order = ['All'];
-  const found = Array.from(new Set(products.map(p => p.category)));
-  const categories = [...order.filter(c => c === 'All' || found.includes(c)), ...found.filter(c => c && !order.includes(c))];
+  const categories = ['All', ...cats];
 
-  let filtered = sortByStock(products).filter(p => {
-    if (!p.name.toLowerCase().includes(search.toLowerCase())) return false;
-    if (category !== 'All' && p.category !== category) return false;
-    if (minRating > 0 && (stats[p.uuid]?.avgRating || 0) < minRating) return false;
-    if (storeFilter && !(p.store || '').toLowerCase().includes(storeFilter.toLowerCase())) return false;
-    return true;
-  });
-  if (sort === 'priceLow' || sort === 'price') filtered.sort((a,b) => priceRange(a).min - priceRange(b).min);
-  if (sort === 'priceHigh')                   filtered.sort((a,b) => priceRange(b).max - priceRange(a).max);
-  if (sort === 'best' || sort === 'popularity' || sort === 'sales') {
-    filtered.sort((a,b) => (b.sold || 0) - (a.sold || 0));
-  }
-  if (sort === 'rating')   filtered.sort((a,b) => ((stats[b.uuid]?.avgRating || 0) - (stats[a.uuid]?.avgRating || 0)));
-  if (sort === 'newest')   filtered.sort((a,b) => (b.created_at || '') > (a.created_at || '') ? 1 : -1);
-  if (sort === 'random') {
-    const R = (window.__xmRnd = window.__xmRnd || new Map());
-    const rk = (x) => { const k = x.uuid || x.id; if (!R.has(k)) R.set(k, Math.random()); return R.get(k); };
-    filtered.sort((a, b) => rk(a) - rk(b));
-  }
-  if (sort === 'relevance') { /* no sort override — natural order */ }
-  filtered = sortByStock(filtered);
+  const filtered = products;
 
   const cartCount = items.reduce((s, i) => s + i.quantity, 0);
 
@@ -639,7 +666,7 @@ export default function Home() {
 
       
 
-      <div className="chips">
+      <div className="chips" ref={listRef}>
         {categories.map(c => (
           <button key={c}
             className={'chip' + (category === c ? ' active' : '')}
@@ -719,7 +746,7 @@ export default function Home() {
               <span className="filters-dot" />
             )}
           </button>
-        <Dropdown value={sort} onChange={(v) => { if (v === 'random' && window.__xmRnd) window.__xmRnd.clear(); setSort(v); }}
+        <Dropdown value={sort} onChange={(v) => { if (v === 'random') { const s = Math.random().toString(36).slice(2); try { sessionStorage.setItem('xm_home_seed', s); } catch (e) {} setSeed(s); } setSort(v); }}
           options={[
             { value: 'random',     label: 'Random' },
             { value: 'relevance',  label: 'Sort by relevance' },
@@ -744,7 +771,7 @@ export default function Home() {
             Try again
           </button>
         </div>
-      ) : (!hydrated || productsLoading) ? (
+      ) : (!hydrated || (productsLoading && !products.length)) ? (
         <ProductGridSkeleton count={6} />
       ) : filtered.length === 0 ? (
         <EmptyState
@@ -755,7 +782,7 @@ export default function Home() {
           onAction={clearFilters}
         />
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, padding: '0 16px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, padding: '0 16px', opacity: productsLoading ? 0.5 : 1, transition: 'opacity .15s' }}>
           {filtered.map((p, i) => (
             <div key={p.id} className="card fade-up" style={{ borderRadius: 18, overflow: 'hidden', animationDelay: Math.min(i, 7) * 30 + 'ms', position: 'relative' }}>
               <button
@@ -853,6 +880,7 @@ export default function Home() {
           ))}
         </div>
       )}
+      {!loadError && <Pager page={page} pages={pages} disabled={productsLoading} onChange={setPage} />}
     </div>
   );
 }

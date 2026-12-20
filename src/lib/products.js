@@ -68,6 +68,32 @@ export async function fetchRelatedProducts(category, excludeId, limit = 8) {
     .slice(0, limit);
 }
 
+export const HOME_PAGE_SIZE = 50;
+
+export async function fetchHomePage({ search, category, store, minRating, sort, seed, page = 1, pageSize = HOME_PAGE_SIZE }) {
+  const { data, error } = await supabase.rpc('home_products', {
+    p_search: search || '',
+    p_category: category && category !== 'All' ? category : null,
+    p_store: store || '',
+    p_min_rating: minRating || 0,
+    p_sort: sort || 'random',
+    p_seed: seed || '',
+    p_limit: pageSize,
+    p_offset: (Math.max(1, page) - 1) * pageSize,
+  });
+  if (error) throw new Error(error.message);
+  return {
+    total: Number(data && data.total) || 0,
+    items: ((data && data.rows) || []).map(mapProduct),
+  };
+}
+
+export async function fetchHomeCategories() {
+  const { data, error } = await supabase.rpc('home_categories');
+  if (error) { console.warn('[categories]', error.message); return []; }
+  return (data || []).map(r => r.category);
+}
+
 function mapProduct(p) {
   return {
     id: p.legacy_id ?? p.id,

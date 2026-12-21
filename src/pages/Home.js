@@ -206,7 +206,7 @@ export default function Home() {
   const [showFilters, setShowFilters] = useState(false);
   const [storeFilter, setStoreFilter] = useState('');
   const [category, setCategory] = useState((() => { try { return sessionStorage.getItem('xm_home_cat') || 'All'; } catch (e) { return 'All'; } }));
-  const [sort, setSort] = useState((() => { try { return sessionStorage.getItem('xm_home_sort') || 'random'; } catch (e) { return 'random'; } }));
+  const [sort, setSort] = useState((() => { try { return sessionStorage.getItem('xm_home_sort') || 'priceLow'; } catch (e) { return 'priceLow'; } }));
   const [loadingId, setLoadingId] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [bannerIdx, setBannerIdx] = useState(0);
@@ -446,7 +446,7 @@ export default function Home() {
   const clearFilters = () => {
     setSearch('');
     setCategory('All');
-    setSort('random');
+    setSort('priceLow');
     setMinRating(0);
     setMaxPrice(1000000);
     setMinDiscount(0);

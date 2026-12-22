@@ -48,3 +48,4 @@
   .row__arrow { display: flex; top: 44px; bottom: 190px; }
   .yt-row:hover .row__arrow, .row__arrow:focus-visible { opacity: 1; }
 }
+.yt-root .row__scroller { overflow-y: hidden; }

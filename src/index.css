@@ -2510,3 +2510,8 @@ button[aria-busy="true"]::after, .btn-busy::after { content: ""; position: absol
 .neu-row button[aria-label^="Gift"]{border:0!important;background:var(--card)!important;box-shadow:var(--raised-sm)}
 
 html, body { touch-action: pan-x pan-y; }
+
+/* Home banner: show the full 16:9 image */
+.banner-stage .banner-slide-full { aspect-ratio: 16 / 9; height: auto !important; max-height: none !important; }
+.banner-stage .banner-slide-full > * { width: 100% !important; height: 100% !important; max-height: none !important; }
+.banner-stage .banner-slide-full img { width: 100% !important; height: 100% !important; max-height: none !important; object-fit: cover; transform: none !important; }

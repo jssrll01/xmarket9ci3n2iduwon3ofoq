@@ -2515,3 +2515,8 @@ html, body { touch-action: pan-x pan-y; }
 .banner-stage .banner-slide-full { aspect-ratio: 16 / 9; height: auto !important; max-height: none !important; }
 .banner-stage .banner-slide-full > * { width: 100% !important; height: 100% !important; max-height: none !important; }
 .banner-stage .banner-slide-full img { width: 100% !important; height: 100% !important; max-height: none !important; object-fit: cover; transform: none !important; }
+
+/* Home banner: mix (crossfade) transition */
+.banner-stage .banner-track { display: grid; transform: none !important; transition: none; }
+.banner-stage .banner-slide-full { grid-area: 1 / 1; min-width: 0; opacity: 0; filter: blur(10px); transition: opacity .9s ease, filter .9s ease; }
+.banner-stage .banner-slide-full.active { opacity: 1; filter: blur(0); }
